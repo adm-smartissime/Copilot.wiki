@@ -37,7 +37,7 @@ Sur le menu latéral gauche, cliquer sur environnement, puis cliquer sur "Create
 
 
 
-<img src="https://content.pstmn.io/16ef1cca-c90c-42d9-8498-e647e83c866a/aW1hZ2UucG5n" width="1477" height="559">
+<img src="https://content.pstmn.io/16ef1cca-c90c-42d9-8498-e647e83c866a/aW1hZ2UucG5n" >
 
 ## **Créer une requête GET dans Postman** :
 
