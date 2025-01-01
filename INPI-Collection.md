@@ -1,22 +1,21 @@
 L'Institut National de la Propriété Industrielle ([INPI](https://data.inpi.fr/)) met à disposition un [service OPENDATA](https://data.inpi.fr) permettant d'accéder aux informations sur les marques déposées, les brevets, etc. Ce guide vous explique comment utiliser cette API via Postman pour effectuer des recherches de marques.
 
-`Le service nécessite un Token XSRF`
+> Le service nécessite un Token XSRF
 
 ## **Prérequis**
 
 ### Un compte utilisateur sur le site de l'INPI avec accès aux API.
 
-StartFragmentLa création d'un compte sur le site de l'INPI est gratuite et relativement simple. Il vous suffit de vous rendre sur le site de l'INPI, de remplir le formulaire de création de compte, puis de valider votre adresse en cliquant sur le lien de vérification envoyé par email. Cette étape permet de créer un compte d'accès au site de l'INPI.
+La création d'un compte sur le site de l'INPI est gratuite et relativement simple. Il vous suffit de vous rendre sur le site de l'INPI, de remplir le formulaire de création de compte, puis de valider votre adresse en cliquant sur le lien de vérification envoyé par email. Cette étape permet de créer un compte d'accès au site de l'INPI.
 
-<img src="https://content.pstmn.io/b4fc233c-4dac-4114-9bc3-502b4467b78b/aW1hZ2UucG5n" alt="Création%20de%20compte" width="1290" height="865">
 
-Pour accéder aux services, il est nécessaire de faire une demande explicite. Cela se fait également via un formulaire lorsque vous souhaitez accéder à des services (API) pour lesquels vous n'avez pas encore reçu d'accès.EndFragment
+Pour accéder aux services, il est nécessaire de faire une demande explicite. Cela se fait également via un formulaire lorsque vous souhaitez accéder à des services (API) pour lesquels vous n'avez pas encore reçu d'accès.
 
 <img src="https://content.pstmn.io/8948f452-c84d-45cb-9ea0-b851b227aa8e/aW1hZ2UucG5n" alt="Demande%20de%20téléchargement%20et%20de%20réutilsation%20des%20données" width="1157" height="914">
 
 ### Postman installé sur votre machine.
 
-StartFragmentCréez un compte Postman, si ce n'est pas déjà fait. Un compte gratuit est largement suffisant. Ensuite, téléchargez Postman sur votre ordinateur. Vous avez également la possibilité d'utiliser la version web si vous le souhaitez.EndFragment
+Créez un compte Postman, si ce n'est pas déjà fait. Un compte gratuit est largement suffisant. Ensuite, téléchargez Postman sur votre ordinateur. Vous avez également la possibilité d'utiliser la version web si vous le souhaitez.
 
 ## **Objectif**
 
@@ -25,6 +24,18 @@ Automatiser la récupération et l'utilisation du token XSRF pour l'authentifica
 # **Étape 1 : Récupérer le XSRF-TOKEN initial**
 
 ## Créer un environnement
+
+Sur le menu latéral gauche, cliquer sur environnement, puis cliquer sur "Create new environment (**+**)", donner un nom explicite à votre environnement (remplacer `new environment` par `Copilot series` ou tout autre nom à votre convenance).
+
+| Variable | Type | Variable | Type |
+| --- | --- | --- | --- |
+| INPI_URL | default | https://api-gateway.inpi.fr | https://api-gateway.inpi.fr |
+| INPI_AUTH | default | /services/uaa/api/authenticate | /services/uaa/api/authenticate |
+| INPI_LOGIN | default | /auth/login | /auth/login |
+| INPI_BRAND | default | /services/apidiffusion/api/marques/search | /services/apidiffusion/api/marques/search |
+
+
+
 
 <img src="https://content.pstmn.io/16ef1cca-c90c-42d9-8498-e647e83c866a/aW1hZ2UucG5n" width="1477" height="559">
 
@@ -66,7 +77,7 @@ Cookie: XSRF-TOKEN={{XSRF-TOKEN}}
 
  ```
 
-1. StartFragment**Configurer le corps de la requête** :
+1. **Configurer le corps de la requête** :
     1. Sélectionner "raw" et "JSON" comme type de corps.
     2. Insérer le JSON suivant, en remplaçant `pnom` et `motdepasse` par vos identifiants
 
@@ -104,7 +115,7 @@ pm.environment.set('refresh_token', refreshToken);
 En savoir plus sur StartFragment [Postbot.](https://www.postman.com/product/postbot/)  
 Allez sur l'onglet tests, puis cliquer sur l'icon Postbot puis sur l'option "Test for response"
 
-![image](https://github.com/user-attachments/assets/24acc3e2-cc83-4914-b091-ed1b87cb7c8f)
+![image width="1290" height="865"](https://github.com/user-attachments/assets/24acc3e2-cc83-4914-b091-ed1b87cb7c8f)
 
 
 
