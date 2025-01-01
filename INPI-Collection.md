@@ -4,14 +4,14 @@ L'Institut National de la Propriété Industrielle ([INPI](https://data.inpi.fr/
 
 ## **Prérequis**
 
-### Un compte utilisateur sur le site de l'INPI avec accès aux API.
+### Un compte utilisateur (compte technique) sur le site de l'INPI avec accès aux API.
 
-La création d'un compte sur le site de l'INPI est gratuite et relativement simple. Il vous suffit de vous rendre sur le site de l'INPI, de remplir le formulaire de création de compte, puis de valider votre adresse en cliquant sur le lien de vérification envoyé par email. Cette étape permet de créer un compte d'accès au site de l'INPI.
+La création d'un compte sur le site de l'INPI est gratuite et relativement simple. Il vous suffit de vous rendre sur le [site de l'INPI](https://data.inpi.fr/login :), de créer un compte , puis de valider votre adresse en cliquant sur le lien de vérification envoyé par email. Cette étape permet de créer un compte d'accès au site de l'INPI.
 
 
-Pour accéder aux services, il est nécessaire de faire une demande explicite. Cela se fait également via un formulaire lorsque vous souhaitez accéder à des services (API) pour lesquels vous n'avez pas encore reçu d'accès.
+Pour accéder aux services, il est nécessaire de [faire une demande explicite](https://data.inpi.fr/espace_personnel/acces) pour le(s) service(s) ciblé(s) (Marques, Brevets Dessins et Modèles). Cela se fait également via un formulaire accessible depuis votre [espace personnel](https://data.inpi.fr/espace_personnel/acces).
 
-<img src="https://content.pstmn.io/8948f452-c84d-45cb-9ea0-b851b227aa8e/aW1hZ2UucG5n" alt="Demande%20de%20téléchargement%20et%20de%20réutilsation%20des%20données" width="1157" height="914">
+
 
 ### Postman installé sur votre machine.
 
@@ -23,21 +23,50 @@ Automatiser la récupération et l'utilisation du token XSRF pour l'authentifica
 
 # **Étape 1 : Récupérer le XSRF-TOKEN initial**
 
+## Créer un espace de travail
+
+1. Cliquez sur `Workspaces`, puis sélectionnez `Create Workspace`. 
+1. Choisissez ensuite le modèle "API demos".
+1. Attribuez le nom `Copilot Workspace` et, pour la question "Who can access your workspace ?", sélectionnez `Only me`.
+1. Enfin, cliquez sur `Create`
+
+
+| Variable | Type |
+| --- | --- |
+|![image](https://github.com/user-attachments/assets/fd34b930-780a-4d38-9236-4b66d19633fa) | ![image](https://github.com/user-attachments/assets/788aa52c-0edf-4f2d-bff6-7d268f9b85e8)| 
+
 ## Créer un environnement
 
-Sur le menu latéral gauche, cliquer sur environnement, puis cliquer sur "Create new environment (**+**)", donner un nom explicite à votre environnement (remplacer `new environment` par `Copilot series` ou tout autre nom à votre convenance).
+Dans l'espace de travail "Copilot Workspace", cliquez sur "New" puis sélectionnez Environment, pour créer un nouvel environnement.
+Remplacez le nom par défaut (New Environment) par un nom plus explicite : `Copilot series Env`.
 
-| Variable | Type | Variable | Type |
+| Variable | Type | Variable |
+| --- | --- | --- | 
+| ![image](https://github.com/user-attachments/assets/9c12b772-1e1d-493c-9da9-4a54d4ba7b81) | ![image](https://github.com/user-attachments/assets/4d01297b-8ab8-4faa-9b15-eab6d558da8e) |  |
+
+
+## Définir les variables d'environnement
+
+>La définition de variables d'environnement est une bonne pratique, permettant de rendre les données réutilisables et de protéger les informations sensibles en les stockant dans des variables de type secret, masquant ainsi leurs valeurs à l'écran..
+
+À ce stade, les variables à définir concernent principalement le service PI `marques `que nous allons utiliser. Une documentation est accessible sur le site de l'INPI via les liens suivants :
+
+* [Swagger](https://api-gateway.inpi.fr/docs)
+* [Documentation technique pour l’utilisation des API PI](https://www.inpi.fr/sites/default/files/Inpi_doc_tech_API_PI_v1.0_0.pdf)
+
+cliquer sur environnement dans me menu latéral gauche, puis cliquer sur "Create new environment (**+**)", donner un nom explicite à votre environnement (remplacer `new environment` par `Copilot series` ou tout autre nom à votre convenance).
+
+| Variable | Type | Variable | Description |
 | --- | --- | --- | --- |
-| INPI_URL | default | https://api-gateway.inpi.fr | https://api-gateway.inpi.fr |
-| INPI_AUTH | default | /services/uaa/api/authenticate | /services/uaa/api/authenticate |
-| INPI_LOGIN | default | /auth/login | /auth/login |
-| INPI_BRAND | default | /services/apidiffusion/api/marques/search | /services/apidiffusion/api/marques/search |
+| INPI_URL | default | https://api-gateway.inpi.fr | Nom de domaine (Host) du serveur hébergeant les servic |
+| INPI_AUTH | default | /services/uaa/api/authenticate | Service de génération du Token XSRD  |
+| INPI_LOGIN | default | /auth/login | Service de connexion aux APIs |
+| INPI_BRAND | default | /services/apidiffusion/api/marques/search | Service de recherche des marques  |
 
+>Un token XSRF (Cross-Site Request Forgery) est un mécanisme de sécurité utilisé pour protéger les applications web contre les attaques CSRF. Ces attaques exploitent la session d’un utilisateur authentifié pour exécuter des actions non autorisées à son insu. Le serveur génère un jeton unique (XSRF token) lors de l'authentification, qui est envoyé au client via un cookie ou dans un en-tête. Ce token doit ensuite être inclus dans chaque requête de l'utilisateur. En vérifiant ce jeton, le serveur s'assure que les requêtes proviennent de la source légitime et non d’un tiers malveillant, garantissant ainsi l’intégrité des actions.
 
+![image](https://github.com/user-attachments/assets/743e7578-390f-4c6d-8cdd-185e8f5828c2)
 
-
-<img src="https://content.pstmn.io/16ef1cca-c90c-42d9-8498-e647e83c866a/aW1hZ2UucG5n" >
 
 ## **Créer une requête GET dans Postman** :
 
@@ -54,14 +83,27 @@ Sur le menu latéral gauche, cliquer sur environnement, puis cliquer sur "Create
 # **Étape 2 : Créer une variable d'environnement Postman**
 
 1. **Ouvrir l'onglet "Environnement"** : Cliquer sur l'icône d'engrenage en haut à droite de Postman, puis "Manage Environments".
-2. **Créer un nouvel environnement** (ou modifier un environnement existant) : Donner un nom à l'environnement (ex: "API PI").
+2. **Modifiez l'environnement existant (Copilot series) créé à l'étape 1 (Récupération du XSRF-TOKEN initial).
 3. **Ajouter une variable** :
     - Nom de la variable : `XSRF-TOKEN`
-    - Valeur initiale : Coller la valeur du `XSRF-TOKEN` récupérée à l'étape 1.
+    - Type : `secret`
+    - Valeur initiale : Coller la valeur du `XSRF-TOKEN` récupérée à l'étape 1 (Récupérer le XSRF-TOKEN initial).
+
+
+
+| Variable | Type | Variable | Description |
+| --- | --- | --- | --- |
+| INPI_URL | default | https://api-gateway.inpi.fr | Nom de domaine (Host) du serveur hébergeant les services |
+| INPI_AUTH | default | /services/uaa/api/authenticate | /services/uaa/api/authenticate |
+| INPI_LOGIN | default | /auth/login | Service de connexion aux APIs  |
+| INPI_BRAND | default | /services/apidiffusion/api/marques/search | Service de recherche des marques |
+| **XSRF-TOKEN** | secret |  |  |
+
+
+
 
 # **Étape 3 : Créer une requête POST pour l'authentification**
 
-<img src="https://content.pstmn.io/c8443ba6-bd39-4b7a-8daa-4a4be262a09f/aW1hZ2UucG5n" width="1489" height="696">
 
 ## **Créer une nouvelle requête POST dans Postman**
 
@@ -69,19 +111,22 @@ Sur le menu latéral gauche, cliquer sur environnement, puis cliquer sur "Create
 
 ## **Configurer les en-têtes**
 
-``` json
+Configurer les entêtes dans l'onglet "Headers".
+> {{XSRF-TOKEN}} doit être défini en tant que variable d'environnement.
+
+```
 Accept: application/json, text/plain, */*
 X-XSRF-TOKEN: {{XSRF-TOKEN}} (utiliser la syntaxe de variable Postman)
 Content-Type: application/json
 Cookie: XSRF-TOKEN={{XSRF-TOKEN}}
+```
 
- ```
+## **Configurer le corps de la requête** 
 
-1. **Configurer le corps de la requête** :
-    1. Sélectionner "raw" et "JSON" comme type de corps.
-    2. Insérer le JSON suivant, en remplaçant `pnom` et `motdepasse` par vos identifiants
+Sélectionner "raw" et "JSON" comme type de corps.
+Insérer le JSON suivant, en remplaçant `pnom` et `motdepasse` par vos identifiants
 
-``` json
+```JSON
 {  
 "username": "pnom",  
 "password": "motdepasse",  
@@ -90,7 +135,7 @@ Cookie: XSRF-TOKEN={{XSRF-TOKEN}}
 
  ```
 
-<img src="https://content.pstmn.io/a21a35b4-eda2-4c2a-b9de-bc83358df658/aW1hZ2UucG5n" width="1489" height="696">
+
 
 # **Étape 4 : Extraire l'access_token et le refresh_token**
 
@@ -115,11 +160,11 @@ pm.environment.set('refresh_token', refreshToken);
 En savoir plus sur StartFragment [Postbot.](https://www.postman.com/product/postbot/)  
 Allez sur l'onglet tests, puis cliquer sur l'icon Postbot puis sur l'option "Test for response"
 
-![image width="1290" height="865"](https://github.com/user-attachments/assets/24acc3e2-cc83-4914-b091-ed1b87cb7c8f)
+![image](https://github.com/user-attachments/assets/24acc3e2-cc83-4914-b091-ed1b87cb7c8f)
 
 
 
-Le résutat :
+Le résultat :
 
 ``` javascript
 var responseCookies = pm.cookies.all();
