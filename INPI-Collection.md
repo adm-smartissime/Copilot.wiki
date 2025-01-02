@@ -56,9 +56,10 @@ Remplacez le nom par défaut (New Environment) par un nom plus explicite : `Copi
 
 cliquer sur environnement dans me menu latéral gauche, puis cliquer sur "Create new environment (**+**)", donner un nom explicite à votre environnement (remplacer `new environment` par `Copilot series` ou tout autre nom à votre convenance).
 
+
 | Variable | Type | Variable | Description |
 | --- | --- | --- | --- |
-| INPI_URL | default | https://api-gateway.inpi.fr | Nom de domaine (Host) du serveur hébergeant les servic |
+| INPI_URL | default | /api-gateway.inpi.fr | Nom de domaine (Host) du serveur hébergeant les servic |
 | INPI_AUTH | default | /services/uaa/api/authenticate | Service de génération du Token XSRD  |
 | INPI_LOGIN | default | /auth/login | Service de connexion aux APIs |
 | INPI_BRAND | default | /services/apidiffusion/api/marques/search | Service de recherche des marques  |
@@ -67,24 +68,66 @@ cliquer sur environnement dans me menu latéral gauche, puis cliquer sur "Create
 
 ![image](https://github.com/user-attachments/assets/743e7578-390f-4c6d-8cdd-185e8f5828c2)
 
+> La priorité est donnée à `Current value` !
 
 ## **Créer une requête GET dans Postman** :
 
-1. URL : `https://api-gateway.inpi.fr/services/uaa/api/authenticate`
-2. Envoyer la requête.
+1. Dans l'espace de travail (`Copilot Workspace`), créez une nouvelle requête (+).
+1. Sélectionnez l'environnement (`Copilot series Env`) où les variables ont été définies.
+1. Choisissez la méthode GET.
+1. Complétez l'URL en utilisant les variables (`https://{{INPI_URL}}{{INPI_AUTH}}`).
+1. Une fois l'URL complétée, cliquez sur `Send`.
+1. Observez le résultat.
+
+
+> `https://api-gateway.inpi.fr/services/uaa/api/authenticate` devient : `https://{{INPI_URL}}{{INPI_AUTH}}` 
+
+
+![image](https://github.com/user-attachments/assets/14550632-c1e8-48f5-b445-f1fc1f369124)
+
+
     
 
-## **Extraire le XSRF-TOKEN des cookies** :
-
-1. Dans la réponse, aller dans l'onglet "Cookies".
-2. Copier la valeur du cookie `XSRF-TOKEN`.
-    
 
 # **Étape 2 : Créer une variable d'environnement Postman**
 
-1. **Ouvrir l'onglet "Environnement"** : Cliquer sur l'icône d'engrenage en haut à droite de Postman, puis "Manage Environments".
-2. **Modifiez l'environnement existant (Copilot series) créé à l'étape 1 (Récupération du XSRF-TOKEN initial).
-3. **Ajouter une variable** :
+
+## **Extraire le XSRF-TOKEN des cookies**
+
+
+1. Accéder aux cookies : Après avoir envoyé la requête GET, ouvrez l’onglet Cookies dans la réponse.
+1. Identifier le cookie : Recherchez le cookie nommé `XSRF-TOKEN`.
+1. Copier (manuellement) la valeur : Notez la valeur du cookie (exemple : `ef8c431c-baf8-434d-8883-e0cf4fa520a1` dans notre cas).
+
+
+>[!TIP]
+>[Je suis intéressé](https://www.linkedin.com/in/rodrigue-yengo/) si vous avez une méthode pour automatiser la récupération de la valeur du cookie nommé XSRF-TOKEN.
+
+![image](https://github.com/user-attachments/assets/f784b870-b882-4c9b-8954-4b1dd3861879)
+
+>[!WARNING]
+>Il est donc important de mettre en place un mécanisme de rafraîchissement des tokens dans vos scripts Postman.
+
+
+Enfin, enregistrez la requête (GET), attribuez-lui le nom '`GET-XSRF-TOKEN`', créez une collection Adhoc intitulée '`Copilot-Coll`' et placez-y la requête (`https://{{INPI_URL}}{{INPI_AUTH}}`).
+
+![image](https://github.com/user-attachments/assets/a4be2d5b-6619-4120-aa6f-a5f49bd162a5)
+
+
+> [!TIP]
+> Dans Postman, une collection de requêtes permet d'organiser, regrouper et gérer plusieurs requêtes API de manière structurée. Elle facilite l'exécution de tests automatisés, la documentation et le partage de requêtes entre différents utilisateurs ou équipes, tout en permettant de configurer des environnements et des variables spécifiques.
+
+| Collection de requêtes |
+| --- | 
+| ![image](https://github.com/user-attachments/assets/af38ef62-db59-423d-a937-8ed44c6b81b8) |
+
+
+
+## Définir un nouvelle variable (`XSRF-TOKEN`) dans l'environnement `Copilot series Env`
+
+1. **Ouvrir l'onglet "Environnements"**
+2. Sélectionnez l'environnement de `Copilot series Env` créé à l'étape 1 (Récupération du XSRF-TOKEN initial).
+3. **Modifiez `Copilot series Env`, en ajoutant une nouvelle variable** :
     - Nom de la variable : `XSRF-TOKEN`
     - Type : `secret`
     - Valeur initiale : Coller la valeur du `XSRF-TOKEN` récupérée à l'étape 1 (Récupérer le XSRF-TOKEN initial).
@@ -93,26 +136,51 @@ cliquer sur environnement dans me menu latéral gauche, puis cliquer sur "Create
 
 | Variable | Type | Variable | Description |
 | --- | --- | --- | --- |
-| INPI_URL | default | https://api-gateway.inpi.fr | Nom de domaine (Host) du serveur hébergeant les services |
+| INPI_URL | default | api-gateway.inpi.fr | Nom de domaine (Host) du serveur hébergeant les services |
 | INPI_AUTH | default | /services/uaa/api/authenticate | /services/uaa/api/authenticate |
 | INPI_LOGIN | default | /auth/login | Service de connexion aux APIs  |
 | INPI_BRAND | default | /services/apidiffusion/api/marques/search | Service de recherche des marques |
-| **XSRF-TOKEN** | secret |  |  |
+| **XSRF-TOKEN** | secret | ....................... | ....................... |
 
 
+> [!NOTE]
+> La valeur de la variable d'environnement XSRF-TOKEN doit être identique à celle du cookie portant le même nom (cf. étape précédente.)..
+
+
+![image](https://github.com/user-attachments/assets/70c7e7f8-7eea-49ba-8f9d-1899f0834be6)
 
 
 # **Étape 3 : Créer une requête POST pour l'authentification**
 
 
+## **Créer un dossier dans  `Copilot-Coll`**
+
+1. **Ouvrir l'onglet "Collections"**
+2. Faites un clic droit sur la collection `Copilot-Coll`, puis sélectionnez l'option `Add folder`.
+3. **Nommer ce nouveau dossier `POSTS`
+
+
+| Nouveau dossier `POSTS` |
+| --- |
+| ![image](https://github.com/user-attachments/assets/c84fd3e4-4847-46d2-8ef3-3846891781a5) |
+
+
+> [!TIP]
+>Les "folders" dans les collections de Postman permettent d'organiser les requêtes en groupes logiques, apportant ainsi un niveau d'organisation supplémentaire par rapport aux collections, ce qui facilite la gestion et la navigation.
+
 ## **Créer une nouvelle requête POST dans Postman**
 
-`URL : https://api-gateway.inpi.fr/auth/login`
+1. Faites un clic droit sur le dossier `POSTS`, puis sélectionnez l'option `Add request`. 
+2. Nommez la requête `POST-LOGIN`
+3. Choisissez la méthode `POST` et utilisez l'URL suivante : https://api-gateway.inpi.fr/auth/login.
 
-## **Configurer les en-têtes**
+> [!NOTE]
+> `https://api-gateway.inpi.fr/auth/login`devient `https://{{INPI_URL}}{{INPI_LOGIN}}`
 
-Configurer les entêtes dans l'onglet "Headers".
-> {{XSRF-TOKEN}} doit être défini en tant que variable d'environnement.
+## **Configurer les en-têtes de la requête `POST-LOGIN` **
+
+Configurez les en-têtes dans l'onglet 'Headers' comme indiqué ci-dessous :
+
 
 ```
 Accept: application/json, text/plain, */*
@@ -120,6 +188,25 @@ X-XSRF-TOKEN: {{XSRF-TOKEN}} (utiliser la syntaxe de variable Postman)
 Content-Type: application/json
 Cookie: XSRF-TOKEN={{XSRF-TOKEN}}
 ```
+
+| Modifier les en-têtes |
+| --- |
+| ![image](https://github.com/user-attachments/assets/3cbcdd60-c037-48e3-968a-a62209c3a5b8) |
+
+
+> [!WARNING]
+> {{XSRF-TOKEN}} doit préalablement avoir été être défini en tant que variable d'environnement.
+
+
+|  Clef | Valeur | Description |
+| --- | --- | --- |
+| Accept |  application/json, text/plain, */* | Indique les formats de réponse acceptés par le client |
+| X-XSRF-TOKEN |  {{XSRF-TOKEN}} | En-tête de sécurité utilisé pour prévenir les attaques CSRF, contenant le jeton XSRF. |
+| Content-Type |  application/json | Spécifie que le corps de la requête est en format JSON |
+| Cookie |  XSRF-TOKEN={{XSRF-TOKEN}} | Cookie contenant le jeton XSRF pour valider les requêtes sécurisées |
+
+
+
 
 ## **Configurer le corps de la requête** 
 
@@ -134,6 +221,49 @@ Insérer le JSON suivant, en remplaçant `pnom` et `motdepasse` par vos identifi
 }
 
  ```
+
+
+| Le Corps (Body) |
+| --- |
+| ![image](https://github.com/user-attachments/assets/807bf656-cc96-4fea-b35e-0b6d9164472b) |
+
+
+
+> [!WARNING]
+> "Le login et le mot de passe ne doivent pas être laissés en clair, même lorsqu'ils sont placés dans le corps d'une requête. Il est donc essentiel de transformer ces deux valeurs en variables d'environnement, conformément aux bonnes pratiques de sécurité..
+
+Pour variabiliser et sécuriser le username et le mot de passe nécessaires à la connexion, vous devez ajouter ces deux valeurs en tant que variables d'environnement (secret) :
+1. Sélectionnez la valeur du 'username', faites un clic droit, puis cliquez sur 'Set as variable', puis 'Set as new variable'.
+2. Sélectionnez la valeur du 'passworde', faites un clic droit, puis cliquez sur 'Set as variable, puis 'Set as new variable'.
+
+> [!WARNING]
+> Vous devez choisir la bonne collection et être dans le bon environnement.
+
+![image](https://github.com/user-attachments/assets/25f0e3c7-30d2-4f45-847a-109182b55afb)
+
+![image](https://github.com/user-attachments/assets/33fafdd0-c176-4c91-a9f4-c57ae092b0d2)
+
+![image](https://github.com/user-attachments/assets/b6f517e7-62d7-43ee-9eba-37ff03e1c4bf)
+
+
+
+| Variable | Type | Variable | Description |
+| --- | --- | --- | --- |
+| INPI_URL | default | api-gateway.inpi.fr | Nom de domaine (Host) du serveur hébergeant les services |
+| INPI_AUTH | default | /services/uaa/api/authenticate | /services/uaa/api/authenticate |
+| INPI_LOGIN | default | /auth/login | Service de connexion aux APIs  |
+| INPI_BRAND | default | /services/apidiffusion/api/marques/search | Service de recherche des marques |
+| **XSRF-TOKEN** | secret | ....................... | ....................... |0
+| **INPI_USR** | secret | ....................... | ....................... |
+| **INPI_PWD** | secret | ....................... | ....................... |
+
+
+> [!NOTE]
+> Pour vous assurer que tout fonctionne, exécutez la requête. Elle devrait renvoyer un statut '200 OK' et fournir les deux tokens : access_token et refresh_token.
+
+![image](https://github.com/user-attachments/assets/9c9f20ba-5b76-4e23-9336-ba331efabb98)
+
+
 
 
 
@@ -155,9 +285,26 @@ pm.environment.set('refresh_token', refreshToken);
 
  ```
 
-## **Générer des tests avec l'ssistant IA**
+## **Générer des tests avec l'assistant IA**
 
-En savoir plus sur StartFragment [Postbot.](https://www.postman.com/product/postbot/)  
+Dans un but purement didactique les tests vont porter sur la vérification de l'existence de certaines valeurs présentées dans le tableau ci-dessous. Ces valeurs ne doivent pas être nulles.
+
+| Champs | Type | Exemple | Description |
+| --- | --- | --- | --- |
+| Mark | string | BANJO PILOT |  |
+| ApplicationNumber | number | 3443678 |  |
+| DEPOSANT | string | MICROSOFT CORPORATION |  |
+| ukey | string |  |  |
+| imageHref | string | https://api-gateway.inpi.fr/services/apidiffusion/api/marques/image/EU3443678 |  |
+| xmlHref | string | https://api-gateway.inpi.fr/services/apidiffusion/api/marques/notice/EU3443678 |  |
+
+
+
+Pour lire les valeurs des champs "Mark", "ApplicationNumber", et "DEPOSANT" à partir du contenu JSON dans Postman en utilisant des tests JavaScript, vous pouvez utiliser le script suivant dans l'onglet Tests de Postman.
+
+
+
+En savoir plus sur [Postbot.](https://www.postman.com/product/postbot/)  
 Allez sur l'onglet tests, puis cliquer sur l'icon Postbot puis sur l'option "Test for response"
 
 ![image](https://github.com/user-attachments/assets/24acc3e2-cc83-4914-b091-ed1b87cb7c8f)
