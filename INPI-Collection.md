@@ -359,7 +359,12 @@ results.forEach(function(result) {
 > Vous pouvez utiliser [Postbot.](https://www.postman.com/product/postbot/) en tant qu'assistant IA, pour générer ou optimiser vos tests. 
 Allez sur l'onglet tests, puis cliquer sur l'icon Postbot puis sur l'option "Test for response"
 
-![image](https://github.com/user-attachments/assets/305b2272-166f-4547-8929-f3aa13b963d5)
+
+
+
+| Utilisation de PostBot (Tests) |
+| --- |
+| ![image](https://github.com/user-attachments/assets/2ffc35f6-f01c-4da5-9b63-e28aff4ac280) |
 
 
 
@@ -370,5 +375,5 @@ Allez sur l'onglet tests, puis cliquer sur l'icon Postbot puis sur l'option "Tes
 - **Mise à jour du token** : Le `refresh_token` permet de générer un nouvel `access_token` lorsque celui-ci expire. Il est important de mettre en place un mécanisme de rafraîchissement des tokens dans vos scripts Postman.
 - **Adaptation** : Ce guide est basé sur les commandes curl fournies. Il est possible que vous deviez adapter certaines étapes en fonction de la configuration spécifique de l'API PI et de vos besoins.
     
-
+Source : https://www.inpi.fr/sites/default/files/Inpi_doc_tech_API_PI_v1.0_0.pdf
 En suivant ces étapes, vous pourrez automatiser l'authentification et l'utilisation des API PI dans Postman en gérant dynamiquement le token XSRF.
