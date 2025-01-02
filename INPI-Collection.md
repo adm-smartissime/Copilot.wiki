@@ -271,6 +271,30 @@ Pour variabiliser et sécuriser le username et le mot de passe nécessaires à l
 
 ## **Envoyer la requête POST**
 
+
+1. Faites un clic droit sur le dossier `POSTS`, puis sélectionnez l'option `Add request`. 
+2. Nommez la requête `POST-BRANDS`
+3. Choisissez la méthode `POST` et utilisez l'URL suivante : https://api-gateway.inpi.fr/auth/login.
+
+> [!NOTE]
+> `https://api-gateway.inpi.fr/services/apidiffusion/api/marques/search` devient `https://{{INPI_URL}}{{INPI_BRAND}}`
+
+
+Configurez les en-têtes dans l'onglet 'Headers' comme indiqué ci-dessous :
+
+``` 
+Authorization:Bearer {{access_token}}
+Cookie:XSRF-TOKEN={{XSRF-TOKEN}}
+X-XSRF-TOKEN:{{XSRF-TOKEN}}
+Accept:application/json
+``` 
+
+| Recherche de Marques |
+| --- |
+| ![image](https://github.com/user-attachments/assets/8fc119f8-6323-492d-94f4-c2294e557124) |
+
+
+
 ## **Extraire les tokens de la réponse**
 
 Utiliser les "Tests" de Postman pour extraire les valeurs des cookies `access_token` et `refresh_token`.  
@@ -287,83 +311,58 @@ pm.environment.set('refresh_token', refreshToken);
 
 ## **Générer des tests avec l'assistant IA**
 
-Dans un but purement didactique les tests vont porter sur la vérification de l'existence de certaines valeurs présentées dans le tableau ci-dessous. Ces valeurs ne doivent pas être nulles.
+Dans un objectif strictement didactique, les tests à réaliser consisteront à vérifier l'existence de certaines valeurs pour les champs listés dans le tableau ci-dessous. Ces valeurs ne doivent en aucun cas être nulles.
 
 | Champs | Type | Exemple | Description |
 | --- | --- | --- | --- |
 | Mark | string | BANJO PILOT |  |
 | ApplicationNumber | number | 3443678 |  |
 | DEPOSANT | string | MICROSOFT CORPORATION |  |
-| ukey | string |  |  |
+| ukey | string | CTMARK3443678 |  |
 | imageHref | string | https://api-gateway.inpi.fr/services/apidiffusion/api/marques/image/EU3443678 |  |
 | xmlHref | string | https://api-gateway.inpi.fr/services/apidiffusion/api/marques/notice/EU3443678 |  |
 
 
 
-Pour lire les valeurs des champs "Mark", "ApplicationNumber", et "DEPOSANT" à partir du contenu JSON dans Postman en utilisant des tests JavaScript, vous pouvez utiliser le script suivant dans l'onglet Tests de Postman.
+Pour lire les valeurs des champs du tableau à partir du contenu JSON (Response) dans Postman en utilisant des tests JavaScript, vous pouvez utiliser le script suivant dans l'onglet Tests de Postman.
+
+> [!TIP]
+> Extraire les informations sur le déposant et le document
+> var mark = result.fields.find(field => field.name === "Mark").value; var imageHref = result.image.href;
 
 
+``` javascript
+// Assurez-vous que la réponse est un JSON
+var jsonData = pm.response.json();
 
-En savoir plus sur [Postbot.](https://www.postman.com/product/postbot/)  
+// Accédez à la liste des résultats
+var results = jsonData.results;
+
+// Compteur
+var nb =1;
+
+// Pour chaque élément dans les résultats
+results.forEach(function(result) {
+
+    var i= nb++;
+    // Vous pouvez aussi ajouter des tests pour vérifier ces valeurs si nécessaire
+    pm.test("La marque "+i+" est correcte", function() {pm.expect(mark).to.not.be.null; });
+    pm.test("Le numéro de demande "+i+" est correct", function() {pm.expect(applicationNumber).to.not.be.null; });
+    pm.test("Le déposant "+i+" est correct", function() {pm.expect(deposant).to.not.be.null; });
+    pm.test("L'URL "+i+" de l'image est correcte", function() {pm.expect(imageHref).to.not.be.null; });
+    pm.test("L'URL "+i+" du fichier est correcte", function() {pm.expect(xmlHref).to.not.be.null; });
+});
+``` 
+
+
+> [!TIP]
+> Vous pouvez utiliser [Postbot.](https://www.postman.com/product/postbot/) en tant qu'assistant IA, pour générer ou optimiser vos tests. 
 Allez sur l'onglet tests, puis cliquer sur l'icon Postbot puis sur l'option "Test for response"
 
-![image](https://github.com/user-attachments/assets/24acc3e2-cc83-4914-b091-ed1b87cb7c8f)
+![image](https://github.com/user-attachments/assets/305b2272-166f-4547-8929-f3aa13b963d5)
 
 
 
-Le résultat :
-
-``` javascript
-var responseCookies = pm.cookies.all();
-var accessToken = responseCookies.find(cookie => cookie.name === 'access_token');
-if (accessToken) {
-    console.log("cookie access_token : " + accessToken.value);
-    pm.environment.set('access_token', accessToken.value);
-}
-var refreshToken = responseCookies.find(cookie => cookie.name === 'refresh_token');
-if (refreshToken) {
-    pm.environment.set('refresh_token', refreshToken.value);
-}
-pm.test("Response status code is 200", function () {
-    pm.response.to.have.status(200);
-});
-pm.test("Response time is less than 500ms", function () {
-    pm.expect(pm.response.responseTime).to.be.below(500);
-});
-pm.test("Content-Type header is application/json", function () {
-    pm.expect(pm.response.headers.get("Content-Type")).to.include("application/json");
-});
-pm.test("Response has the required fields", function () {
-    const responseData = pm.response.json();
-    pm.expect(responseData).to.be.an('object');
-    pm.expect(responseData.access_token).to.exist;
-    pm.expect(responseData.token_type).to.exist;
-    pm.expect(responseData.refresh_token).to.exist;
-    pm.expect(responseData.expires_in).to.exist;
-    pm.expect(responseData.scope).to.exist;
-    pm.expect(responseData.iat).to.exist;
-    pm.expect(responseData.jti).to.exist;
-});
-pm.test("Access token, refresh token, token type, and scope are non-empty strings", function () {
-    const responseData = pm.response.json();
-    pm.expect(responseData).to.be.an('object');
-    pm.expect(responseData.access_token).to.be.a('string').and.to.have.lengthOf.at.least(1, "Access token should not be empty");
-    pm.expect(responseData.refresh_token).to.be.a('string').and.to.have.lengthOf.at.least(1, "Refresh token should not be empty");
-    pm.expect(responseData.token_type).to.be.a('string').and.to.have.lengthOf.at.least(1, "Token type should not be empty");
-    pm.expect(responseData.scope).to.be.a('string').and.to.have.lengthOf.at.least(1, "Scope should not be empty");
-});
-
- ```
-
-# **Étape 5 : Utiliser les tokens dans les requêtes suivantes**
-
-Pour les requêtes suivantes aux API PI, inclure les en-têtes suivants :
-
-``` javascript
-Authorization: Bearer {{access_token}}
-Cookie: XSRF-TOKEN={{XSRF-TOKEN}}
-
- ```
 
 # **Remarques importantes**
 
